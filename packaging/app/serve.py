@@ -1,4 +1,3 @@
-
 """API de scoring : sert le modèle ONNX exporté à l'étape 1.
 
 Le schéma d'entrée est construit à partir de dataset.yaml : aucune colonne n'est écrite
@@ -92,12 +91,14 @@ HTTP_REQUESTS = Counter(
     registry=REGISTRY,
 )
 MODEL_INFO = Info("ml_model", "Modèle servi par cette instance de l'API", registry=REGISTRY)
-MODEL_INFO.info({
-    "model": MODEL_NAME,
-    "model_version": MODEL_VERSION,
-    "api_version": API_VERSION,
-    "threshold": f"{THRESHOLD:.4f}",
-})
+MODEL_INFO.info(
+    {
+        "model": MODEL_NAME,
+        "model_version": MODEL_VERSION,
+        "api_version": API_VERSION,
+        "threshold": f"{THRESHOLD:.4f}",
+    }
+)
 
 SENSITIVE = [s for s in cfg.sensitive if s.column in cfg.features]
 MAX_GROUPS = int(os.getenv("MAX_GROUPS_PER_ATTRIBUTE", "20"))
@@ -194,14 +195,20 @@ def observe(rows: list[dict[str, Any]], proba: np.ndarray, decisions: list[int])
             GROUP_PREDICTIONS.labels(s.column, group_of(s, row[s.column]), str(outcome)).inc()
     if LOG_PREDICTIONS:
         for row, p, outcome in zip(rows, proba, decisions, strict=True):
-            prediction_log.info(json.dumps({
-                "event": "prediction",
-                "model_version": MODEL_VERSION,
-                "api_version": API_VERSION,
-                "probability": round(float(p), 6),
-                "prediction": outcome,
-                "features": row,
-            }, ensure_ascii=False, separators=(",", ":")))
+            prediction_log.info(
+                json.dumps(
+                    {
+                        "event": "prediction",
+                        "model_version": MODEL_VERSION,
+                        "api_version": API_VERSION,
+                        "probability": round(float(p), 6),
+                        "prediction": outcome,
+                        "features": row,
+                    },
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                )
+            )
 
 
 @app.get("/health")
