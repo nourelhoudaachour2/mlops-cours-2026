@@ -1,0 +1,19 @@
+{
+  "roc_auc": 0.8026,
+  "average_precision": 0.6242,
+  "f1": 0.5876,
+  "precision": 0.4444,
+  "recall": 0.8667,
+  "accuracy": 0.635,
+  "business_cost": 105.0,
+  "model_name": "scoring-model",
+  "model_version": 13,
+  "decision_threshold": 0.3181818181818182,
+  "confusion": {
+    "tn": 75,
+    "fp": 65,
+    "fn": 8,
+    "tp": 52
+  },
+  "n_test": 200
+}
