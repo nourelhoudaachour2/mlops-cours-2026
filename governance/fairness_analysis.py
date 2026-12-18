@@ -54,7 +54,10 @@ def load_champion() -> tuple[Pipeline, float, str]:
     # Le seuil fait partie du modèle : c'est lui qui décide (et non 0,5)
     threshold = float(client.get_run(version.run_id).data.params["decision_threshold"])
     # On charge la version exacte : l'alias pourrait bouger pendant l'audit
-    model = mlflow.sklearn.load_model(os.getenv("MLFLOW_CHAMPION_LOCAL_PATH") or f"models:/{MODEL_NAME}/{version.version}")
+    model_path = os.getenv("MLFLOW_CHAMPION_LOCAL_PATH") or (
+        f"models:/{MODEL_NAME}/{version.version}"
+    )
+    model = mlflow.sklearn.load_model(model_path)
     return model, threshold, str(version.version)
 
 
