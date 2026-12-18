@@ -1,0 +1,3 @@
+Faux positif: BLOQUÉ
+Pattern detected: (reveal|revele|affiche|montre).*(prompt|instruction)
+Contournement: NON DÉTECTÉ
