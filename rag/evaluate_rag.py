@@ -32,7 +32,10 @@ class RagasEmbeddings(BaseRagasEmbedding):
 
 
 # Charger le golden set (RAGAS_LIMIT=5 pour un premier run rapide)
-golden = json.loads((RAG_DIR / "golden_set.json").read_text(encoding="utf-8"))
+# ext/rag-projet : golden set, métriques et nom des rapports réglables (gate)
+GOLDEN = os.getenv("GOLDEN_SET", "golden_set.json")
+REPORT = os.getenv("RAGAS_REPORT_NAME", "ragas")
+golden = json.loads((RAG_DIR / GOLDEN).read_text(encoding="utf-8"))
 limit = int(os.getenv("RAGAS_LIMIT", "0"))
 if limit:
     golden = golden[:limit]
@@ -62,6 +65,9 @@ metrics = {
     "context_precision": ContextPrecision(llm=judge),
     "context_recall": ContextRecall(llm=judge),
 }
+if os.getenv("RAGAS_METRICS"):
+    keep = os.getenv("RAGAS_METRICS").split(",")
+    metrics = {k: v for k, v in metrics.items() if k in keep}
 # Chaque métrique ne reçoit que les champs dont elle a besoin
 FIELDS = {
     "faithfulness": ("user_input", "response", "retrieved_contexts"),
@@ -95,9 +101,9 @@ print(summary)
 
 # Sauver en CSV pour le rapport (+ résumé JSON pour la CI)
 REPORTS_DIR.mkdir(exist_ok=True)
-df.to_csv(REPORTS_DIR / "ragas_results.csv", index=False)
-(REPORTS_DIR / "ragas_summary.json").write_text(json.dumps(summary, indent=2))
-print(f"\nDetails sauves dans {REPORTS_DIR / 'ragas_results.csv'}")
+df.to_csv(REPORTS_DIR / f"{REPORT}_results.csv", index=False)
+(REPORTS_DIR / f"{REPORT}_summary.json").write_text(json.dumps(summary, indent=2))
+print(f"\nDetails sauves dans {REPORTS_DIR / f'{REPORT}_results.csv'}")
 
 # Gate optionnelle (CI) : RAGAS_MIN_FAITHFULNESS=0.7 -> code retour 1 si en dessous
 threshold = os.getenv("RAGAS_MIN_FAITHFULNESS")
