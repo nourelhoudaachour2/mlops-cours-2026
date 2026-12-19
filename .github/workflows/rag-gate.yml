@@ -1,0 +1,38 @@
+# ext/rag-projet : ré-indexation de la doc + gate Ragas sur le runner auto-hébergé (LLM local)
+name: rag-gate
+
+on:
+  pull_request:
+    paths: ["docs/**", "rag/**", "model-card/**", "monitoring/runbooks.md", "README.md"]
+  push:
+    branches: [main]
+    paths: ["docs/**", "rag/**", "model-card/**", "monitoring/runbooks.md", "README.md"]
+  workflow_dispatch:
+
+jobs:
+  gate:
+    # Jamais de code d'un fork sur le poste du binôme
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, rag]
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: rag
+    env:
+      QDRANT_COLLECTION: rag_projet
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ré-indexation de la documentation du projet
+        run: uv run python ingest.py --project --with-labs
+      - name: Garde-fou contre l'injection de prompt (12 tentatives)
+        run: uv run python run_injection_suite.py
+      - name: Gate Ragas (seuils de gate_config.yaml)
+        run: uv run python gate.py
+      - name: Rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rag-gate-reports
+          path: |
+            rag/reports/gate_*
+            rag/reports/injection_suite.md
