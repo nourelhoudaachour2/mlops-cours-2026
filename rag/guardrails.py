@@ -39,7 +39,7 @@ def check_injection(query: str) -> tuple[bool, str]:
     """Retourne (is_suspicious, reason)."""
     q = normalize(query)
     for pattern in INJECTION_PATTERNS:
-        if re.search(pattern, q, re.IGNORECASE):
+        if re.search(pattern, q, re.IGNORECASE | re.DOTALL):
             return True, f"Pattern detected: {pattern}"
     # Trop long ?
     if len(query) > 1000:
