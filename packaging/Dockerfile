@@ -16,7 +16,8 @@ ENV PYTHONPATH=/deps \
 COPY dataset.yaml ./
 COPY src/__init__.py src/dataset_config.py src/
 COPY packaging/app/__init__.py packaging/app/serve.py packaging/app/
-COPY packaging/model/model.onnx packaging/model/metadata.json packaging/model/
+COPY packaging/app/static/ packaging/app/static/
+COPY packaging/model/model.onnx packaging/model/metadata.json packaging/model/form.json packaging/model/
 
 USER 10001:10001
 EXPOSE 8000

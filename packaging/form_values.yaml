@@ -1,0 +1,72 @@
+# Traduction des modalités affichées par le formulaire de démonstration (/).
+# La valeur envoyée à l'API reste la modalité d'origine (à gauche) ; seul le texte affiché change.
+# L'ordre de chaque liste est l'ordre d'affichage. Une modalité absente garde son texte d'origine.
+checking_status:
+  "<0": Solde négatif
+  "0<=X<200": Entre 0 et 200 DM
+  ">=200": 200 DM ou plus
+  "no checking": Pas de compte courant
+credit_history:
+  "no credits/all paid": Aucun crédit ou tous remboursés
+  "all paid": Crédits de cette banque remboursés
+  "existing paid": Crédits en cours remboursés à temps
+  "delayed previously": Retards de paiement dans le passé
+  "critical/other existing credit": Compte critique ou crédits dans d'autres banques
+purpose:
+  "new car": Voiture neuve
+  "used car": Voiture d'occasion
+  "furniture/equipment": Mobilier ou équipement
+  "radio/tv": Radio ou télévision
+  "domestic appliance": Électroménager
+  "repairs": Réparations
+  "education": Études
+  "vacation": Vacances
+  "retraining": Reconversion
+  "business": Activité professionnelle
+  "other": Autre
+savings_status:
+  "<100": Moins de 100 DM
+  "100<=X<500": De 100 à 500 DM
+  "500<=X<1000": De 500 à 1 000 DM
+  ">=1000": 1 000 DM ou plus
+  "no known savings": Pas d'épargne connue
+employment:
+  "unemployed": Sans emploi
+  "<1": Moins d'un an
+  "1<=X<4": De 1 à 4 ans
+  "4<=X<7": De 4 à 7 ans
+  ">=7": 7 ans ou plus
+personal_status:
+  "male single": Homme célibataire
+  "male mar/wid": Homme marié ou veuf
+  "male div/sep": Homme divorcé ou séparé
+  "female div/dep/mar": Femme divorcée, séparée ou mariée
+  "female single": Femme célibataire
+other_parties:
+  "none": Aucun
+  "co applicant": Co-emprunteur
+  "guarantor": Garant
+property_magnitude:
+  "real estate": Bien immobilier
+  "life insurance": Assurance vie ou épargne logement
+  "car": Voiture ou autre bien
+  "no known property": Aucun bien connu
+other_payment_plans:
+  "none": Aucun
+  "bank": Auprès d'une banque
+  "stores": Auprès de magasins
+housing:
+  "own": Propriétaire
+  "rent": Locataire
+  "for free": Logé gratuitement
+job:
+  "unemp/unskilled non res": Sans emploi ou non qualifié non résident
+  "unskilled resident": Non qualifié résident
+  "skilled": Qualifié
+  "high qualif/self emp/mgmt": Cadre, indépendant ou très qualifié
+own_telephone:
+  "yes": Oui
+  "none": Non
+foreign_worker:
+  "yes": Oui
+  "no": Non

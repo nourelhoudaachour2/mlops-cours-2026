@@ -1,0 +1,22 @@
+# Libellés affichés par le formulaire de démonstration (/), lus par packaging/make_form_data.py.
+# Fichier de présentation uniquement : une variable absente garde son nom de colonne.
+duration: Durée du crédit (mois)
+credit_amount: Montant demandé (DM)
+installment_commitment: Mensualité / revenu (échelle 1 à 4)
+residence_since: Ancienneté dans le logement (1 à 4)
+age: Âge (années)
+existing_credits: Crédits déjà ouverts dans la banque
+num_dependents: Personnes à charge
+checking_status: Solde du compte courant
+credit_history: Historique de crédit
+purpose: Objet du crédit
+savings_status: Épargne
+employment: Ancienneté dans l'emploi
+personal_status: Situation personnelle
+other_parties: Co-emprunteur ou garant
+property_magnitude: Patrimoine principal
+other_payment_plans: Autres crédits en cours
+housing: Logement
+job: Type d'emploi
+own_telephone: Téléphone à son nom
+foreign_worker: Travailleur étranger
