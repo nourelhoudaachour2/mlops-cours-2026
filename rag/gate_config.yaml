@@ -1,0 +1,3 @@
+# Gate Ragas de l'extension rag-projet (seuils versionnés)
+faithfulness_min: 0.80
+questions: 10
