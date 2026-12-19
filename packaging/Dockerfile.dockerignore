@@ -7,3 +7,5 @@
 !packaging/app/serve.py
 !packaging/model/model.onnx
 !packaging/model/metadata.json
+!packaging/app/static/
+!packaging/model/form.json

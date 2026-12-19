@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#13283b">
+<title>Échelon — simulateur de crédit</title>
+<style>
+  :root {
+    --navy: #13283b; --ink: #13283b; --muted: #5d6b78; --bg: #f3f4f2; --card: #ffffff;
+    --soft: #f1f3f2; --line: #dfe3e1; --green: #1d8a68; --green-soft: #e2f3eb;
+    --red: #d14334; --red-soft: #fbe1dd; --amber: #c27a12; --amber-soft: #fdf0d5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.45 "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+         font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 560px; margin: 0 auto; padding-bottom: 104px; }
+
+  .bar { background: var(--navy); color: #fff; display: flex; align-items: center;
+         justify-content: space-between; padding: 14px 18px; border-radius: 0 0 18px 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; letter-spacing: .02em; }
+  .swagger { color: #fff; text-decoration: none; font-weight: 600; font-size: .9rem;
+             border: 1.5px solid rgba(255,255,255,.75); border-radius: 999px; padding: 7px 14px;
+             display: inline-flex; align-items: center; gap: 6px; }
+
+  .intro { padding: 20px 18px 6px; }
+  .intro h1 { margin: 0; font-size: 1.6rem; line-height: 1.15; padding-left: 12px; border-left: 4px solid var(--green); }
+  .intro p { margin: 6px 0 0 16px; color: var(--muted); font-size: .95rem; }
+  .ways { margin: 14px 18px 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: .93rem; }
+  .ways li { display: flex; gap: 8px; align-items: baseline; }
+  .ways b { color: var(--green); }
+
+  .card { background: var(--card); border-radius: 18px; margin: 14px 12px 0; padding: 16px;
+          box-shadow: 0 1px 2px rgba(19,40,59,.06), 0 6px 18px rgba(19,40,59,.05); }
+  .card-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 1.15rem; }
+  .card-sub { margin: -8px 0 12px 34px; color: var(--muted); font-size: .9rem; }
+
+  .profiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .profile { font: inherit; font-weight: 600; font-size: .9rem; color: var(--ink); background: #fff;
+             border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 6px 10px;
+             box-shadow: 0 2px 6px rgba(19,40,59,.08);
+             display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; text-align: center; }
+  .profile span { flex: 1; display: flex; align-items: center; }
+  .profile small { font-size: .78rem; font-weight: 700; color: var(--green); }
+  .profile:hover { border-color: var(--green); }
+  .profile:active { transform: scale(.98); }
+  .profile[aria-pressed="true"] { background: var(--green-soft); border-color: var(--green); }
+
+  .row { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 10px; padding: 7px 0; }
+  .row label { font-weight: 600; font-size: .92rem; }
+  .row select, .row input { width: 100%; font: inherit; font-size: .93rem; color: var(--ink); background: #fff;
+             border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 10px; min-height: 42px; }
+  details.more { margin-top: 10px; background: var(--soft); border-radius: 12px; padding: 12px 14px; }
+  details.more summary { cursor: pointer; font-weight: 600; }
+
+  .actions { position: fixed; left: 0; right: 0; bottom: 0; background: linear-gradient(rgba(243,244,242,0), var(--bg) 30%);
+             padding: 12px; }
+  .actions-in { max-width: 536px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+  .btn { font: inherit; font-weight: 700; border-radius: 14px; padding: 14px 18px; cursor: pointer;
+         display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.main { background: var(--green); color: #fff; border: 0; font-size: 1.05rem; }
+  .btn[disabled] { opacity: .65; }
+
+  #result[hidden] { display: none; }
+  .verdict { display: flex; align-items: center; gap: 14px; border-radius: 14px; padding: 16px; }
+  .verdict .ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none; color: #fff; }
+  .verdict h2 { margin: 0; font-size: 1.45rem; line-height: 1.15; }
+  .verdict p { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
+  .is-safe .verdict { background: var(--green-soft); } .is-safe .verdict .ic { background: var(--green); } .is-safe .verdict h2 { color: var(--green); }
+  .is-risk .verdict { background: var(--red-soft); } .is-risk .verdict .ic { background: var(--red); } .is-risk .verdict h2 { color: var(--red); }
+  .is-close .verdict { background: var(--amber-soft); } .is-close .verdict .ic { background: var(--amber); } .is-close .verdict h2 { color: var(--amber); }
+  .is-close .prob { color: var(--amber); } .is-close .note { background: var(--amber-soft); }
+
+  .center { text-align: center; margin-top: 18px; }
+  .prob-label { margin: 0; font-weight: 600; font-size: .95rem; color: var(--muted); }
+  .prob { font-size: 3rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .is-safe .prob { color: var(--green); } .is-risk .prob { color: var(--red); }
+  .scale { position: relative; height: 40px; margin-top: 4px; }
+  .track { position: absolute; left: 0; right: 0; top: 14px; height: 12px; border-radius: 6px; overflow: hidden; display: flex; }
+  .track .ok { background: #a8dcc6; } .track .ko { background: #f6c3bc; flex: 1; }
+  .cut { position: absolute; top: 6px; height: 28px; border-left: 2px dashed var(--ink); }
+  .knob { position: absolute; top: 8px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%;
+          background: #fff; border: 3px solid var(--ink); transition: left .5s ease; }
+  .ticks { position: relative; height: 22px; font-size: .8rem; color: var(--muted); }
+  .ticks span { position: absolute; top: 2px; } .ticks .end { right: 0; }
+  #cut-label { transform: translateX(-50%); font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .note { border-radius: 12px; padding: 12px 14px; margin-top: 10px; font-size: .9rem; }
+  .note h3 { margin: 0 0 8px; font-size: 1rem; }
+  .factors { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .factors li { background: rgba(255,255,255,.75); border-radius: 10px; padding: 8px 10px; }
+  .factors .name { font-weight: 700; display: block; }
+  .factors .val { color: var(--muted); }
+  .factors .eff { display: block; font-size: .84rem; font-weight: 700; margin-top: 2px; }
+  .eff.up { color: var(--red); } .eff.down { color: var(--green); }
+  .method { margin: 10px 0 0; font-size: .8rem; color: var(--muted); }
+  .human { margin: 10px 0 0; font-size: .82rem; color: var(--muted); }
+  .is-safe .note { background: var(--green-soft); } .is-risk .note { background: var(--red-soft); }
+  .note strong { display: block; }
+  details.raw { margin-top: 12px; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  details.raw summary { cursor: pointer; font-weight: 700; }
+  details.raw summary small { display: block; font-weight: 400; color: var(--muted); }
+  pre { font-size: .74rem; background: var(--soft); border-radius: 8px; padding: 10px; white-space: pre-wrap; word-break: break-word; }
+  .next a, .next button { display: flex; align-items: center; justify-content: space-between; width: 100%;
+          font: inherit; font-weight: 700; color: var(--ink); text-decoration: none; background: #fff;
+          border: 1.5px solid var(--line); border-radius: 12px; padding: 13px 14px; margin-top: 8px; cursor: pointer; }
+  .credits { margin: 14px 12px 0; background: #e9ecea; border-radius: 14px; padding: 12px 14px;
+             font-size: .88rem; color: var(--muted); text-align: center; }
+  .credits strong { color: var(--ink); }
+  .credits a { color: var(--green); font-weight: 600; }
+  .status { margin: 10px 0 0; font-size: .9rem; color: var(--red); } .status:empty { display: none; }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  svg { flex: none; }
+  @media (max-width: 480px) { .row { grid-template-columns: 1fr; gap: 5px; padding: 6px 0; } }
+  @media (prefers-reduced-motion: reduce) { .knob { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g fill="#2fbf8d">
+        <path d="M5 4h16l-3 4H2z"/><path d="M7 11h16l-3 4H4z"/><path d="M5 18h16l-3 4H2z"/></g></svg>
+      ÉCHELON
+    </div>
+    <a class="swagger" href="/docs">Swagger
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></a>
+  </header>
+
+  <section class="intro">
+    <h1>Simulateur de crédit</h1>
+    <p>Évaluez une demande de crédit avec le modèle de scoring en production.</p>
+    <ul class="ways">
+      <li><b>1.</b><span>Appuyez sur une demande réelle du jeu de test : elle est évaluée aussitôt.</span></li>
+      <li><b>2.</b><span>Ou saisissez une demande à la main, puis appuyez sur « Évaluer la demande ».</span></li>
+    </ul>
+  </section>
+
+  <section class="card" id="result" hidden aria-live="polite">
+    <div class="verdict">
+      <div class="ic" id="v-icon"></div>
+      <div><h2 id="verdict"></h2><p id="v-sub"></p></div>
+    </div>
+    <div class="center">
+      <p class="prob-label">Probabilité de risque</p>
+      <div class="prob" id="prob"></div>
+    </div>
+    <div class="scale" aria-hidden="true">
+      <div class="track"><div class="ok" id="track-ok"></div><div class="ko"></div></div>
+      <div class="cut" id="cut"></div><div class="knob" id="knob"></div>
+    </div>
+    <div class="ticks"><span>0 %</span><span id="cut-label"></span><span class="end">100 %</span></div>
+    <div class="note">
+      <h3 id="why-title"></h3>
+      <ul class="factors" id="factors"><li>Calcul des facteurs…</li></ul>
+      <p class="method" id="method"></p>
+    </div>
+    <p class="human">Résultat indicatif du modèle : la décision finale revient à un conseiller.</p>
+    <details class="raw">
+      <summary>Détails de la requête API<small>Voir le JSON envoyé et reçu</small></summary>
+      <pre id="raw"></pre>
+    </details>
+    <div class="next">
+      <h3 class="card-title" style="margin:16px 0 4px">Que faire ensuite ?</h3>
+      <button type="button" id="edit">Modifier les informations <span aria-hidden="true">›</span></button>
+      <a href="/docs">Consulter Swagger <span aria-hidden="true">›</span></a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3 class="card-title">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" stroke="var(--green)" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
+      Tester une demande réelle</h3>
+    <div class="profiles" id="profiles"></div>
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <form class="card" id="form" novalidate>
+    <h3 class="card-title">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2" stroke="var(--green)" stroke-width="2" fill="none"/><path d="M9 8h6M9 12h6M9 16h4" stroke="var(--green)" stroke-width="2" stroke-linecap="round"/></svg>
+      Demande de crédit</h3>
+    <p class="card-sub">Les variables les plus influentes d'abord (analyse SHAP).</p>
+    <div id="main-fields"></div>
+    <details class="more"><summary id="more-label">Autres variables</summary><div id="more-fields"></div></details>
+    <p class="status" id="form-status" role="alert"></p>
+    <div class="actions"><div class="actions-in">
+      <button type="button" class="btn ghost" id="reset">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M15 9a6 6 0 1 1-2-4.5M15 2v4h-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Réinitialiser</button>
+      <button type="submit" class="btn main" id="go">Évaluer la demande</button>
+    </div></div>
+  </form>
+
+  <footer class="credits">
+    Travail réalisé par <strong>Nour El Houda Achour</strong> et <strong>Mohamed Amine Mrad</strong>,
+    mini-projet MLOps 2026.<br><a id="repo" href="#" hidden>Code et rapport sur GitHub</a>
+  </footer>
+</div>
+
+<script>
+const MAIN_COUNT = 6;
+const ICONS = {
+  "Profil peu risqué": '<svg width="28" height="28" viewBox="0 0 28 28"><path d="M14 3 5 7v6c0 6 4 10 9 12 5-2 9-6 9-12V7z" stroke="#1d8a68" stroke-width="2.2" fill="none"/><path d="m10 14 3 3 5-6" stroke="#1d8a68" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
+  "Profil risqué": '<svg width="28" height="28" viewBox="0 0 28 28"><path d="M14 4 2.5 24h23z" stroke="#e8912d" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M14 11v6M14 20.5v.5" stroke="#e8912d" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  "Cas proche du seuil": '<svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" stroke="#d14334" stroke-width="2.2" fill="none"/><circle cx="14" cy="14" r="5" stroke="#d14334" stroke-width="2.2" fill="none"/><circle cx="14" cy="14" r="1.6" fill="#d14334"/></svg>',
+};
+const CHECK = '<svg width="26" height="26" viewBox="0 0 26 26"><path d="m6 13 5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+const CROSS = '<svg width="26" height="26" viewBox="0 0 26 26"><path d="m7 7 12 12M19 7 7 19" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>';
+let meta = {}, form = {};
+const $ = (id) => document.getElementById(id);
+const pct = (x) => (x * 100).toFixed(1).replace(".", ",") + " %";
+
+function rowHtml(c) {
+  const label = (form.labels || {})[c] || c.replace(/_/g, " ");
+  let input;
+  if (meta.features.numeric.includes(c)) {
+    const n = (form.numeric || {})[c] || {};
+    const range = n.min !== undefined ? `min="${n.min}" max="${n.max}"` : "";
+    const step = n.integer ? `step="1" inputmode="numeric"` : `step="any" inputmode="decimal"`;
+    input = `<input id="${c}" type="number" ${step} ${range} value="${n.median ?? ""}">`;
+  } else {
+    const opts = (form.categories || {})[c];
+    const names = (form.value_labels || {})[c] || {};
+    input = opts
+      ? `<select id="${c}">${opts.map((o) => `<option value="${o}">${names[o] ?? o}</option>`).join("")}</select>`
+      : `<input id="${c}">`;
+  }
+  return `<div class="row"><label for="${c}">${label}</label>${input}</div>`;
+}
+
+function readRow() {
+  const row = {};
+  for (const c of meta.features.numeric) { const v = $(c).value; row[c] = v === "" ? null : Number(v); }
+  for (const c of meta.features.categorical) row[c] = $(c).value;
+  return row;
+}
+
+function invalidField() {
+  for (const c of meta.features.numeric) {
+    const el = $(c), n = (form.numeric || {})[c] || {}, label = (form.labels || {})[c] || c;
+    if (el.value === "") return [el, `Renseignez le champ « ${label} ».`];
+    const v = Number(el.value);
+    if (n.min !== undefined && (v < n.min || v > n.max)) {
+      return [el, `« ${label} » doit être entre ${n.min} et ${n.max}, l'intervalle vu par le modèle à l'entraînement.`];
+    }
+  }
+  return null;
+}
+
+function resetForm() {
+  for (const c of meta.features.numeric) $(c).value = ((form.numeric || {})[c] || {}).median ?? "";
+  for (const c of meta.features.categorical) { const el = $(c); if (el.tagName === "SELECT") el.selectedIndex = 0; else el.value = ""; }
+  document.querySelectorAll(".profile").forEach((x) => x.setAttribute("aria-pressed", "false"));
+  $("result").hidden = true;
+}
+
+async function init() {
+  try {
+    const r = await fetch("/metadata"); if (!r.ok) throw new Error(r.status);
+    meta = await r.json();
+  } catch (e) { $("status").textContent = "L'API ne répond pas. Rechargez la page dans un instant."; return; }
+  try { form = await (await fetch("/form")).json(); } catch (e) { form = {}; }
+  if (form.project_url) { $("repo").href = form.project_url; $("repo").hidden = false; }
+
+  const all = [...meta.features.numeric, ...meta.features.categorical];
+  const order = (form.order && form.order.length) ? form.order : all;
+  order.slice(0, MAIN_COUNT).forEach((c) => $("main-fields").insertAdjacentHTML("beforeend", rowHtml(c)));
+  const rest = order.slice(MAIN_COUNT);
+  rest.forEach((c) => $("more-fields").insertAdjacentHTML("beforeend", rowHtml(c)));
+  $("more-label").textContent = `${rest.length} autres variables`;
+
+  const box = $("profiles");
+  Object.entries(form.examples || {}).forEach(([label, ex]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "profile"; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = (ICONS[label] || "") + `<span>${label}</span><small>Tester ›</small>`;
+    b.onclick = () => {
+      for (const [k, v] of Object.entries(ex.row)) if ($(k)) $(k).value = v;
+      box.querySelectorAll(".profile").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      $("form").requestSubmit();
+    };
+    box.appendChild(b);
+  });
+  if (!box.children.length) box.textContent = "Aucun profil d'exemple disponible.";
+  $("reset").onclick = resetForm;
+  $("edit").onclick = () => $("form").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+const CLOSE_MARGIN = 0.05;  // à moins de 5 points du seuil : décision serrée (carte orange)
+
+function label(c) { return (form.labels || {})[c] || c.replace(/_/g, " "); }
+function valueText(c, v) {
+  if (meta.features.numeric.includes(c)) return String(v ?? "non renseigné");
+  return ((form.value_labels || {})[c] || {})[v] ?? v;
+}
+
+function show(body, request, ms) {
+  const p = body.predictions[0], t = body.threshold, risky = p.prediction === 1;
+  const close = Math.abs(p.probability - t) < CLOSE_MARGIN;
+  $("result").className = "card " + (close ? "is-close" : risky ? "is-risk" : "is-safe");
+  $("v-icon").innerHTML = risky ? CROSS : CHECK;
+  $("verdict").textContent = close ? (risky ? "Refus de justesse" : "Accord de justesse")
+                                   : (risky ? "Refus recommandé" : "Crédit accordable");
+  $("v-sub").textContent = `Modèle v${body.model_version}, réponse en ${ms} ms`;
+  $("prob").textContent = pct(p.probability);
+  const pos = Math.min(Math.max(p.probability, 0.03), 0.97) * 100;
+  $("track-ok").style.width = t * 100 + "%";
+  $("cut").style.left = t * 100 + "%";
+  $("cut-label").style.left = t * 100 + "%";
+  $("cut-label").textContent = "seuil " + pct(t);
+  $("knob").style.left = pos + "%";
+  $("why-title").textContent = close ? "Pourquoi la décision est serrée"
+                                     : (risky ? "Pourquoi ce refus" : "Pourquoi cet accord");
+  $("factors").innerHTML = "<li>Calcul des facteurs…</li>";
+  const c = form.costs;
+  $("method").textContent = (c && c.false_positive)
+    ? `Seuil bas car accepter un mauvais payeur coûte ${(c.false_negative / c.false_positive).toLocaleString("fr-FR")} `
+      + "fois plus cher que refuser un bon payeur. Poids d'une variable : écart de risque quand on la remplace "
+      + "par la valeur la plus fréquente des demandes d'entraînement."
+    : "";
+  $("raw").textContent = "POST /predict\n" + JSON.stringify(request, null, 2) + "\n\nRéponse 200\n" + JSON.stringify(body, null, 2);
+  explain(request.instances[0], p.probability, risky, close);
+}
+
+async function explain(row, p0, risky, close) {
+  const ref = form.reference || {};
+  const cols = Object.keys(ref).filter((c) => c in row && String(row[c]) !== String(ref[c]));
+  if (!cols.length) { $("factors").innerHTML = "<li>Demande identique à la demande de référence.</li>"; return; }
+  try {
+    const r = await fetch("/predict", { method: "POST",
+      headers: { "Content-Type": "application/json", "X-Explain": "1" },
+      body: JSON.stringify({ instances: cols.map((c) => ({ ...row, [c]: ref[c] })) }) });
+    if (!r.ok) throw new Error(r.status);
+    const preds = (await r.json()).predictions;
+    let effects = cols.map((c, i) => ({ c, d: p0 - preds[i].probability }))
+                      .filter((e) => Math.abs(e.d) >= 0.005);
+    const byWeight = (a, b) => Math.abs(b.d) - Math.abs(a.d);
+    if (close) {  // décision serrée : ce qui pousse vers le refus et ce qui retient
+      const up = effects.filter((e) => e.d > 0).sort(byWeight);
+      const down = effects.filter((e) => e.d < 0).sort(byWeight);
+      effects = [...up.slice(0, 2), ...down.slice(0, 1)];
+      if (effects.length < 3) effects = effects.concat([...up.slice(2), ...down.slice(1)].sort(byWeight)).slice(0, 3);
+    } else {
+      const wanted = effects.filter((e) => (risky ? e.d > 0 : e.d < 0));
+      effects = (wanted.length ? wanted : effects).sort(byWeight).slice(0, 3);
+    }
+    if (!effects.length) { $("factors").innerHTML = "<li>Aucune variable ne pèse nettement sur cette décision.</li>"; return; }
+    $("factors").innerHTML = effects.map((e) => {
+      const pts = (Math.abs(e.d) * 100).toFixed(1).replace(".", ",");
+      const up = e.d > 0;
+      return `<li><span class="name">${label(e.c)}</span><span class="val">${valueText(e.c, row[e.c])}</span>`
+        + `<span class="eff ${up ? "up" : "down"}">${up ? "Augmente" : "Réduit"} le risque de ${pts} points</span></li>`;
+    }).join("");
+  } catch (err) {
+    $("factors").innerHTML = "<li>Facteurs indisponibles : l'API n'a pas répondu.</li>";
+  }
+}
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const bad = invalidField();
+  if (bad) {
+    $("form-status").textContent = bad[1];
+    const details = bad[0].closest("details"); if (details) details.open = true;
+    bad[0].focus(); bad[0].scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  $("go").disabled = true; $("go").textContent = "Évaluation…";
+  $("status").textContent = ""; $("form-status").textContent = "";
+  const request = { instances: [readRow()] }, t0 = performance.now();
+  try {
+    const r = await fetch("/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request) });
+    const ms = Math.round(performance.now() - t0);
+    if (!r.ok) {
+      $("status").textContent = `L'API a refusé la demande (code ${r.status}). Vérifiez que chaque champ est rempli.`;
+      $("status").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    show(await r.json(), request, ms);
+    $("result").hidden = false;
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    $("status").textContent = "Impossible de joindre l'API. Vérifiez la connexion puis réessayez.";
+  } finally {
+    $("go").disabled = false; $("go").textContent = "Évaluer la demande";
+  }
+});
+
+init();
+</script>
+</body>
+</html>
