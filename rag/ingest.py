@@ -1,4 +1,5 @@
 import argparse
+import os
 from pathlib import Path
 
 from langchain_community.document_loaders import PyPDFLoader, TextLoader
@@ -22,6 +23,10 @@ args = parser.parse_args()
 if args.project:
     files = [REPO_ROOT / "README.md", REPO_ROOT / "dataset.yaml"]
     files += sorted(REPO_ROOT.glob("model-card/*.md")) + sorted(REPO_ROOT.glob("docs/**/*.md"))
+    files += [REPO_ROOT / "monitoring" / "runbooks.md"]  # ext/rag-projet : runbook
+    if args.with_labs:  # ext/rag-projet : énoncés des labs (hors consignes du mini-projet)
+        labs = sorted(REPO_ROOT.glob("labs/*/README.md"))
+        files += [f for f in labs if f.parent.name != "m10-capstone"]
 else:
     files = sorted((RAG_DIR / "docs").glob("*.pdf")) + sorted((RAG_DIR / "docs").glob("*.md"))
     if args.with_labs:
@@ -42,8 +47,8 @@ if not docs:
 
 # 2. Découper en chunks de ~1 000 caractères (~250 tokens) avec un overlap de 150
 splitter = RecursiveCharacterTextSplitter(
-    chunk_size=1000,
-    chunk_overlap=150,
+    chunk_size=int(os.getenv("CHUNK_SIZE", "1000")),  # ext/rag-projet : réglable (régression)
+    chunk_overlap=int(os.getenv("CHUNK_OVERLAP", "150")),
     separators=["\n## ", "\n### ", "\n\n", "\n", ". ", " ", ""],
 )
 chunks = splitter.split_documents(docs)
