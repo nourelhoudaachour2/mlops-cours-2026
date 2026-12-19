@@ -3,6 +3,6 @@ collection: rag_projet
 golden_set: golden_set_projet.json
 questions: 10
 seuils:
-  faithfulness: 0.60  # baseline mesurée 0.675 (10 questions), marge pour le bruit du juge
-  answer_relevancy: 0.45  # baseline mesurée 0.537
-  context_recall: 0.50  # à recalibrer sur la baseline mesurée
+  faithfulness: 0.60  # baselines 0.675 (local) et 0.725 (CI), 10 questions, marge pour le bruit du juge
+  answer_relevancy: 0.45  # baselines 0.537 (local) et 0.538 (CI)
+  context_recall: 0.40  # baseline CI 0.50 (10 questions), régression 50/0 : 0.0
