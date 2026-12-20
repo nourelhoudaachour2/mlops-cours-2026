@@ -86,3 +86,17 @@ Ce journal a été complété le 2026-12-19 à partir de l'historique Git, des P
 - **Fait :** extension déclarée (issue mlops-itbs-2026/mlops-cours-2026#8) ; 12 tentatives d'injection, ingestion de la doc du projet, runbook, gate Ragas sur runner auto-hébergé, ADR 0001 (PR #17 et #18).
 - **Bloqué / appris :** la PR #17 a été fusionnée trop tôt, la suite est passée par la PR #18 ; un découpage à 200 caractères ne faisait pas échouer la gate, d'où l'ajout de `context_recall`.
 - **Prochaine étape :** README du projet, ADR, dataset card, déploiement cloud, rapport et poster.
+
+## S12 — 2026-12-19 — Lab 10 : livrables et page de démonstration
+
+- **Pilote / copilote :** @nourelhoudaachour2 / @Mohamed-Amine-Mrad
+- **Fait :** journal, dataset card et ADR 0002 complétés ; page de démonstration `/` (profils réels, décision, facteurs) et Swagger documenté servi par l'API (PR #19).
+- **Bloqué / appris :** sans exemples, Swagger obligeait à taper du JSON sur un téléphone ; un champ vide était remplacé en silence par la médiane, désormais bloqué dans la page.
+- **Prochaine étape :** déploiement cloud.
+
+## S13 — 2026-12-20 — Lab 10 : déploiement cloud
+
+- **Pilote / copilote :** @nourelhoudaachour2 / @Mohamed-Amine-Mrad
+- **Fait :** coupon Google Cloud (50 $), alerte de budget à 5 $, image 2.1.21 copiée vers Artifact Registry et déployée sur Cloud Run ; `/health`, `/metadata`, `/docs` et `/predict` vérifiés, puis testés sur téléphone ; QR codes générés ; README du projet et ADR 0003.
+- **Bloqué / appris :** Cloud Run ne lit pas GHCR, d'où la copie vers Artifact Registry ; un premier `docker push` a échoué sur une coupure réseau de Cloud Shell, réussi au second essai.
+- **Prochaine étape :** tags `j0`, `j1`, `j2`, rapport, poster, pré-contrôle et tag `final`.
