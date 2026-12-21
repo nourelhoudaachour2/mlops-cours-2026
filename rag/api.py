@@ -1,7 +1,8 @@
 import time
+from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 from pydantic import BaseModel
 
@@ -9,7 +10,8 @@ from config import COLLECTION, LLM_MODEL
 from guardrails import safe_query
 from rag import describe_source, vstore
 
-app = FastAPI(title="RAG MLOps", version="1.0.0")
+app = FastAPI(title="ÉCHELON — Assistant RAG", version="1.1.0")
+UI_FILE = Path(__file__).resolve().parent / "ui" / "index.html"
 
 # Métriques LLM scrapables par Prometheus (Module 7)
 REQUESTS = Counter("rag_requests", "Requêtes RAG", ["status"])  # ok | blocked | error
@@ -23,6 +25,12 @@ TOKENS = Counter("rag_llm_tokens", "Tokens consommés par le LLM", ["direction"]
 
 class Question(BaseModel):
     question: str
+
+
+@app.get("/", include_in_schema=False)
+def portal():
+    """Interface locale ÉCHELON : portail de démonstration et assistant RAG."""
+    return FileResponse(UI_FILE)
 
 
 @app.get("/health")
@@ -39,7 +47,8 @@ def ask(q: Question):
     except Exception:
         REQUESTS.labels(status="error").inc()
         raise
-    LATENCY.observe(time.perf_counter() - start)
+    elapsed = time.perf_counter() - start
+    LATENCY.observe(elapsed)
     REQUESTS.labels(status="blocked" if result["blocked"] else "ok").inc()
     usage = getattr(result.get("message"), "usage_metadata", None) or {}
     TOKENS.labels(direction="input").inc(usage.get("input_tokens", 0))
@@ -48,7 +57,7 @@ def ask(q: Question):
         "answer": result["result"],
         "blocked": result["blocked"],
         "sources": [describe_source(d) for d in result["source_documents"]],
-        "latency_s": round(time.perf_counter() - start, 2),
+        "latency_s": round(elapsed, 2),
     }
 
 

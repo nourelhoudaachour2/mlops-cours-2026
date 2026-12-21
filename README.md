@@ -116,7 +116,7 @@ Sur le jeu de test (200 demandes, seuil 0,3182) : ROC AUC 0,8026, rappel 86,7 %,
 ## Démo
 
 - Projet en ligne : https://scoring-api-878573741859.europe-west1.run.app (QR code du poster)
-- Vidéo de démonstration (3 min) : lien ajouté avant le tag `final`.
+- Vidéo de démonstration : https://www.youtube.com/watch?v=dZLpDmSWGWA
 
 ## Livrables
 
