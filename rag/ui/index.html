@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13283b">
+  <title>ÉCHELON — MLOps Platform</title>
+  <style>
+    :root {
+      --navy: #13283b;
+      --ink: #13283b;
+      --muted: #5d6b78;
+      --bg: #f3f4f2;
+      --card: #ffffff;
+      --soft: #f1f3f2;
+      --line: #dfe3e1;
+      --green: #1d8a68;
+      --green-dark: #147554;
+      --green-soft: #e2f3eb;
+      --blue: #2f6fd6; --blue-soft: #e6eefc;
+      --orange: #e2701d; --orange-soft: #fdeee2;
+      --violet: #7a4fd0; --violet-soft: #efe9fb;
+      --teal: #0f8fa6; --teal-soft: #e0f3f6;
+      --blue-soft: #eaf1f8;
+      --red: #c8463b;
+      --red-soft: #fbe8e5;
+      --amber: #b97817;
+      --amber-soft: #fff3dc;
+      --shadow: 0 1px 2px rgba(19,40,59,.05), 0 7px 22px rgba(19,40,59,.045);
+      font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font, "Avenir Next"), "Segoe UI", system-ui, sans-serif; }
+    button, input, textarea { font: inherit; }
+    a { color: inherit; }
+    .topbar { height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 28px; background: var(--navy); color: #fff; }
+    .top-left { min-width: 0; display: flex; align-items: center; gap: 22px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: #fff; text-decoration: none; font-size: 1.28rem; font-weight: 800; letter-spacing: .015em; white-space: nowrap; }
+    .brand-mark { width: 29px; height: 29px; flex: none; }
+    .brand-divider { height: 30px; width: 1px; background: rgba(255,255,255,.24); }
+    .product-name { color: rgba(255,255,255,.92); font-size: .98rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .top-link { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; border: 1.5px solid rgba(255,255,255,.7); border-radius: 999px; padding: 8px 16px; font-weight: 650; transition: background .15s, border-color .15s; white-space: nowrap; }
+    .top-link:hover { background: rgba(255,255,255,.1); border-color: #fff; }
+    .menu-toggle { display: none; color: #fff; border: 0; background: transparent; padding: 7px; cursor: pointer; }
+    .layout { min-height: calc(100vh - 70px); display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    .sidebar { position: sticky; top: 0; height: calc(100vh - 70px); min-height: 520px; display: flex; flex-direction: column; justify-content: space-between; padding: 24px 15px 18px; background: #fff; border-right: 1px solid var(--line); }
+    .nav-list { display: grid; gap: 7px; }
+    .nav-item { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 13px; padding: 11px 14px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); text-decoration: none; text-align: left; font-size: .98rem; font-weight: 650; cursor: pointer; transition: background .15s, color .15s; }
+    .nav-item:hover { background: #f0f4f2; }
+    .nav-item.active { background: var(--green); color: #fff; box-shadow: 0 4px 12px rgba(29,138,104,.14); }
+    .nav-item svg { width: 21px; height: 21px; flex: none; stroke: currentColor; }
+    .nav-item .external { width: 14px; height: 14px; margin-left: auto; opacity: .7; }
+    .sidebar-footer { border-top: 1px solid #edf0ee; padding: 20px 12px 2px; }
+    .sidebar-logo { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; font-weight: 850; letter-spacing: -.02em; }
+    .sidebar-logo svg { width: 27px; height: 27px; }
+    main { min-width: 0; padding: 30px clamp(20px, 3vw, 46px) 42px; }
+    .view { display: none; max-width: 1440px; margin: 0 auto; }
+    .view.active { display: block; }
+    .page-heading { margin: 0 0 22px; padding-left: 15px; border-left: 5px solid var(--green); }
+    .page-heading h1 { margin: 0; font-size: clamp(1.65rem, 2.2vw, 2.2rem); line-height: 1.18; letter-spacing: -.025em; }
+    .page-heading p { margin: 7px 0 0; color: var(--muted); font-size: 1rem; }
+    .section-title { display: flex; align-items: center; gap: 10px; margin: 0 0 15px; font-size: 1.12rem; font-weight: 750; }
+    .section-title svg { width: 22px; height: 22px; color: var(--green); }
+    .card { min-width: 0; background: var(--card); border: 1px solid rgba(19,40,59,.055); border-radius: 17px; padding: 20px; box-shadow: var(--shadow); }
+    .status-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 13px; margin-bottom: 20px; }
+    .status-card { min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; border-top: 4px solid var(--accent, var(--green)); }
+    .status-head { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .icon-box { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 16px; background: var(--accent-soft, var(--green-soft)); color: var(--accent, var(--green)); flex: none; }
+    .icon-box svg { width: 27px; height: 27px; }
+    .status-card h3 { margin: 0; font-size: .96rem; line-height: 1.25; }
+    .status-card p { margin: 0; color: var(--muted); font-size: .82rem; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 10px; background: var(--green-soft); color: var(--green-dark); font-size: .78rem; font-weight: 750; white-space: nowrap; }
+    .c-teal { --accent: var(--teal); --accent-soft: var(--teal-soft); }
+    .c-green { --accent: var(--green); --accent-soft: var(--green-soft); }
+    .c-blue { --accent: var(--blue); --accent-soft: var(--blue-soft); }
+    .c-orange { --accent: var(--orange); --accent-soft: var(--orange-soft); }
+    .c-violet { --accent: var(--violet); --accent-soft: var(--violet-soft); }
+    .pill.neutral { background: #edf1f4; color: #526271; }
+    .pill.warning { background: var(--amber-soft); color: #98620e; }
+    .pill.danger { background: var(--red-soft); color: var(--red); }
+    .dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: currentColor; }
+    .overview-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, .9fr); gap: 16px; }
+    .pipeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: center; padding: 26px 4px 14px; }
+    .pipeline-step { min-height: 105px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; background: #fbfcfb; border: 1px solid var(--line); border-radius: 14px; text-align: center; font-weight: 700; position: relative; }
+    .pipeline-step:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 36px; color: #9aa6b0; font-size: 1.35rem; font-weight: 800; }
+    .pipeline-step svg { width: 30px; height: 30px; color: var(--accent, var(--green)); }
+    .pipeline-step { border-bottom: 3px solid var(--accent, var(--green)) !important; }
+    .overview-note { margin-top: 17px; padding: 13px 16px; border-radius: 12px; background: var(--blue-soft); color: #34516a; display: flex; align-items: center; gap: 10px; font-size: .9rem; }
+    .overview-note svg { width: 20px; height: 20px; flex: none; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(285px, .85fr); gap: 18px; align-items: start; }
+    .chat-card { padding: 0; overflow: hidden; }
+    .chat-header { padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+    .chat-title { display: flex; align-items: center; gap: 11px; }
+    .chat-title h2 { margin: 0; font-size: 1.08rem; }
+    .chat-title p { margin: 2px 0 0; color: var(--muted); font-size: .82rem; }
+    .chat-actions { display: flex; gap: 8px; align-items: center; }
+    .small-btn { border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; background: #fff; color: var(--ink); font-weight: 650; font-size: .8rem; text-decoration: none; cursor: pointer; }
+    .small-btn:hover { border-color: var(--green); color: var(--green-dark); }
+    .chat-body { min-height: 365px; max-height: 53vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; background: #fcfdfc; }
+    .message { max-width: min(88%, 760px); display: flex; flex-direction: column; gap: 6px; }
+    .message.user { align-self: flex-end; align-items: flex-end; }
+    .message.assistant { align-self: flex-start; align-items: flex-start; }
+    .bubble { padding: 12px 15px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .93rem; }
+    .bubble code { font: .86em/1.4 ui-monospace, Consolas, monospace; background: var(--soft, #f1f3f2); border-radius: 6px; padding: 1px 5px; }
+    .message.user .bubble { background: var(--green); color: #fff; border-bottom-right-radius: 5px; }
+    .message.assistant .bubble { background: #fff; color: var(--ink); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+    .message.assistant.blocked .bubble { background: var(--amber-soft); border-color: #f0d7a8; color: #754c0d; }
+    .message-meta { color: var(--muted); font-size: .75rem; }
+    .sources { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .source-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 1px solid #d8e9e1; border-radius: 8px; background: #f0f8f4; color: #27684f; font-size: .75rem; overflow-wrap: anywhere; }
+    .chat-composer { padding: 14px 16px 16px; border-top: 1px solid var(--line); background: #fff; }
+    .composer-row { display: flex; align-items: flex-end; gap: 9px; }
+    .composer-row textarea { width: 100%; min-height: 48px; max-height: 130px; resize: vertical; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 13px; color: var(--ink); background: #fff; outline: none; }
+    .composer-row textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,138,104,.1); }
+    .send-btn { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border: 0; border-radius: 12px; color: #fff; background: var(--green); cursor: pointer; }
+    .send-btn:hover { background: var(--green-dark); }
+    .send-btn:disabled { opacity: .55; cursor: wait; }
+    .send-btn svg { width: 20px; height: 20px; }
+    .composer-hint { margin: 7px 2px 0; color: var(--muted); font-size: .74rem; }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .suggestion { padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: #415261; cursor: pointer; font-size: .78rem; }
+    .suggestion:hover { border-color: var(--green); color: var(--green-dark); }
+    .side-stack { display: grid; gap: 14px; }
+    .info-list { display: grid; gap: 11px; }
+    .info-row { display: flex; align-items: flex-start; gap: 10px; }
+    .info-row svg { width: 18px; height: 18px; color: var(--green); flex: none; margin-top: 2px; }
+    .info-row strong { display: block; font-size: .87rem; }
+    .info-row span { display: block; color: var(--muted); font-size: .78rem; }
+    .metric-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .metric-box { padding: 14px 10px; border: 1px solid var(--line); border-radius: 12px; background: #fcfdfc; text-align: center; }
+    .metric-box strong { display: block; color: var(--navy, #13283b); font-size: 1.45rem; line-height: 1.2; }
+    .metric-box span { display: block; margin-top: 4px; color: var(--muted); font-size: .76rem; }
+    .service-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .service-card { display: flex; flex-direction: column; gap: 12px; }
+    .service-top { display: flex; align-items: center; gap: 12px; }
+    .service-top h3 { margin: 0; font-size: 1.02rem; }
+    .service-card p { margin: 0; color: var(--muted); font-size: .88rem; }
+    .service-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding: 9px 14px; border-radius: 10px; background: var(--green); color: #fff; text-decoration: none; font-weight: 700; font-size: .85rem; }
+    .service-link:hover { background: var(--green-dark); }
+    .command-note { margin-top: 16px; padding: 13px 15px; border-radius: 12px; background: var(--blue-soft); color: #34516a; font-size: .86rem; }
+    code { padding: 2px 5px; border-radius: 5px; background: rgba(19,40,59,.07); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .88em; }
+    .tool-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .tool-link { display: flex; align-items: center; gap: 11px; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: #fff; text-decoration: none; font-weight: 700; box-shadow: 0 2px 7px rgba(19,40,59,.035); }
+    .tool-link:hover { border-color: var(--green); transform: translateY(-1px); }
+    .tool-link .tool-icon { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 10px; background: var(--green-soft); color: var(--green); flex: none; }
+    .tool-link .tool-icon svg { width: 20px; height: 20px; }
+    .tool-link small { display: block; color: var(--muted); font-weight: 450; font-size: .75rem; }
+    .tool-link .out { margin-left: auto; color: var(--muted); }
+    .fairness-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .fairness-table th, .fairness-table td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    .fairness-table th { color: var(--muted); font-size: .78rem; font-weight: 700; }
+    .ratio { font-weight: 800; color: var(--red); font-variant-numeric: tabular-nums; }
+    .warning-note { margin-top: 14px; padding: 12px 14px; border-radius: 11px; background: var(--amber-soft); color: #80540f; font-size: .84rem; }
+    .shap-list { display: grid; gap: 12px; }
+    .shap-row { display: grid; grid-template-columns: 180px 1fr 54px; align-items: center; gap: 10px; font-size: .82rem; }
+    .shap-track { height: 9px; border-radius: 999px; background: #edf0ef; overflow: hidden; }
+    .shap-fill { height: 100%; border-radius: 999px; background: var(--green); }
+    .shap-value { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .security-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .security-item { padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: #fcfdfc; }
+    .security-item strong { display: block; font-size: 1.2rem; }
+    .security-item span { color: var(--muted); font-size: .8rem; }
+    .report-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+    .report-links a { padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--green-dark); font-size: .8rem; font-weight: 700; text-decoration: none; }
+    .report-links a:hover { border-color: var(--green); }
+    .footer { margin-top: 28px; color: #7b8790; text-align: center; font-size: .76rem; }
+    .loading { opacity: .65; }
+    :focus-visible { outline: 3px solid rgba(29,138,104,.45); outline-offset: 2px; }
+    @media (max-width: 1150px) {
+      .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 850px) {
+      .topbar { padding: 0 16px; }
+      .menu-toggle { display: inline-grid; place-items: center; }
+      .top-left { gap: 10px; }
+      .brand-divider, .product-name { display: none; }
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; z-index: 30; top: 70px; left: 0; bottom: 0; width: 260px; height: auto; min-height: 0; transform: translateX(-105%); transition: transform .2s ease; box-shadow: 10px 0 28px rgba(19,40,59,.12); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay { display: none; position: fixed; z-index: 20; inset: 70px 0 0; background: rgba(19,40,59,.25); }
+      .sidebar-overlay.show { display: block; }
+      main { padding: 24px 18px 36px; }
+      .status-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .overview-grid, .content-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .topbar { height: 62px; }
+      .sidebar { top: 62px; }
+      .sidebar-overlay { inset: 62px 0 0; }
+      .brand { font-size: 1.08rem; }
+      .brand-mark { width: 25px; height: 25px; }
+      .top-link { padding: 7px 11px; font-size: .82rem; }
+      .layout { min-height: calc(100vh - 62px); }
+      .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pipeline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .pipeline-step:not(:last-child)::after { display: none; }
+      .service-grid, .tool-grid, .security-grid { grid-template-columns: 1fr; }
+      .chat-body { max-height: 48vh; padding: 14px; }
+      .message { max-width: 96%; }
+      .chat-header { padding: 14px; }
+      .shap-row { grid-template-columns: 125px 1fr 45px; gap: 7px; }
+      .fairness-table { font-size: .8rem; }
+      .fairness-table th, .fairness-table td { padding: 9px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu" aria-expanded="false">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a class="brand" href="#overview" aria-label="ÉCHELON — accueil">
+        <svg class="brand-mark" viewBox="0 0 30 30" aria-hidden="true"><g fill="#2fbf8d"><path d="M7 4h19l-4 5H3z"/><path d="M9 12h18l-4 5H5z"/><path d="M7 20h19l-4 5H3z"/></g></svg>
+        ÉCHELON
+      </a>
+      <span class="brand-divider"></span>
+      <span class="product-name">Credit Scoring — MLOps Platform</span>
+    </div>
+    <div class="top-actions">
+      <a class="top-link" href="https://scoring-api-878573741859.europe-west1.run.app/docs" target="_blank" rel="noopener noreferrer">
+        Swagger <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <nav class="nav-list" aria-label="Navigation principale">
+        <button class="nav-item active" data-view="overview" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-7h6v7"/></svg>
+          Vue d'ensemble
+        </button>
+        <a class="nav-item" href="https://scoring-api-878573741859.europe-west1.run.app/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20V7"/></svg>
+          Scoring
+          <svg class="external" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4 10 14"/><path d="M18 13v6H4V5h6"/></svg>
+        </a>
+        <button class="nav-item" data-view="rag" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8z"/></svg>
+          Assistant RAG
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-logo">
+          <svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1d8a68"><path d="M7 4h19l-4 5H3z"/><path d="M9 12h18l-4 5H5z"/><path d="M7 20h19l-4 5H3z"/></g></svg>
+          ÉCHELON
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- VUE D'ENSEMBLE : résumé uniquement, sans liens de navigation redondants. -->
+      <section class="view active" id="view-overview">
+        <div class="page-heading">
+          <h1>Vue d'ensemble</h1>
+          <p>Plateforme MLOps pour le scoring de crédit.</p>
+        </div>
+
+        <div class="status-grid">
+          <article class="card status-card c-teal">
+            <div class="status-head"><span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 17a4 4 0 0 1 .7-7.9A6 6 0 0 1 17 7a4.5 4.5 0 0 1 1.5 8.7"/><path d="M12 12v9m-3-3 3 3 3-3"/></svg></span><h3>Scoring API</h3></div>
+            <p>Google Cloud Run</p><span class="pill"><span class="dot"></span> Déployé</span>
+          </article>
+          <article class="card status-card c-green">
+            <div class="status-head"><span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8z"/></svg></span><h3>Assistant RAG</h3></div>
+            <p id="home-rag-detail">Ollama · Qdrant</p><span class="pill neutral" id="home-rag-pill">Vérification…</span>
+          </article>
+          <article class="card status-card c-blue">
+            <div class="status-head"><span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span><h3>MLOps</h3></div>
+            <p>Kubeflow · MLflow</p><span class="pill neutral">Services locaux</span>
+          </article>
+          <article class="card status-card c-orange">
+            <div class="status-head"><span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><h3>Monitoring</h3></div>
+            <p>Prometheus · Grafana</p><span class="pill neutral">Services locaux</span>
+          </article>
+          <article class="card status-card c-violet">
+            <div class="status-head"><span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>Gouvernance</h3></div>
+            <p>Fairlearn · SHAP · Scans</p><span class="pill neutral">Rapports disponibles</span>
+          </article>
+        </div>
+
+        <div class="overview-grid">
+          <section class="card">
+            <h2 class="section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>Pipeline MLOps</h2>
+            <div class="pipeline">
+              <div class="pipeline-step c-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 16 1.7 16 0V5M4 12c0 1.7 16 1.7 16 0"/></svg>Données</div>
+              <div class="pipeline-step c-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.6-8.6 2.8-2.8"/><circle cx="12" cy="12" r="5"/></svg>Entraînement</div>
+              <div class="pipeline-step c-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M8 15h8"/></svg>Évaluation</div>
+              <div class="pipeline-step c-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5z"/><path d="m3.5 7.5 8.5 5 8.5-5M12 22V12.5"/></svg>Déploiement</div>
+            </div>
+          </section>
+          <section class="card">
+            <h2 class="section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>Modèle en production</h2>
+            <div class="metric-pair">
+              <div class="metric-box"><strong>v13</strong><span>Version champion (MLflow)</span></div>
+              <div class="metric-box"><strong>0,8026</strong><span>ROC AUC sur le jeu de test</span></div>
+              <div class="metric-box"><strong>105</strong><span>Coût métier (140 si tout est refusé)</span></div>
+              <div class="metric-box"><strong>0,3182</strong><span>Seuil de décision (ADR 0002)</span></div>
+            </div>
+          </section>
+        </div>
+        <div class="overview-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>Le scoring est déployé sur Cloud Run ; l'assistant RAG tourne en local (Ollama, Qdrant).</div>
+      </section>
+
+      <!-- ASSISTANT RAG -->
+      <section class="view" id="view-rag">
+        <div class="page-heading">
+          <h1>Assistant RAG</h1>
+          <p>Interrogez la documentation du projet MLOps et consultez les sources utilisées pour chaque réponse.</p>
+        </div>
+        <div class="content-grid">
+          <section class="card chat-card">
+            <div class="chat-header">
+              <div class="chat-title">
+                <span class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8z"/></svg></span>
+                <div><h2>Assistant ÉCHELON</h2><p id="rag-chat-status">Connexion au service RAG…</p></div>
+              </div>
+              <div class="chat-actions">
+                <a class="small-btn" href="http://localhost:6006" target="_blank" rel="noopener noreferrer">Phoenix ↗</a>
+                <button class="small-btn" id="clearChat" type="button">Effacer</button>
+              </div>
+            </div>
+            <div class="chat-body" id="chatBody" aria-live="polite">
+              <div class="message assistant">
+                <div class="bubble">Bonjour ! Je peux répondre aux questions sur la documentation du projet MLOps. Posez une question pour commencer.</div>
+                <div class="message-meta">Assistant ÉCHELON</div>
+              </div>
+            </div>
+            <div class="chat-composer">
+              <div class="composer-row">
+                <textarea id="questionInput" rows="1" maxlength="1000" placeholder="Posez une question sur le projet…" aria-label="Votre question"></textarea>
+                <button class="send-btn" id="sendQuestion" type="button" aria-label="Envoyer la question">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg>
+                </button>
+              </div>
+              <p class="composer-hint">Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne.</p>
+              <div class="suggestions">
+                <button class="suggestion" type="button" data-question="Comment revenir au modèle précédent ?">Comment revenir au modèle précédent ?</button>
+                <button class="suggestion" type="button" data-question="Quel est le seuil de décision du modèle champion ?">Quel est le seuil du champion ?</button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="side-stack">
+            <section class="card">
+              <h2 class="section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="10" cy="19" r="1"/></svg>Fonctionnement</h2>
+              <div class="info-list">
+                <div class="info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg><div><strong>1. Question</strong><span>La demande est reçue par l'API FastAPI.</span></div></div>
+                <div class="info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 7l9 4 9-4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg><div><strong>2. Guardrails et Qdrant</strong><span>La question est vérifiée puis les 5 passages les plus proches sont récupérés.</span></div></div>
+                <div class="info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6 2.8 2.8M2 12h4m12 0h4"/><circle cx="12" cy="12" r="5"/></svg><div><strong>3. Qwen via Ollama</strong><span>Le modèle génère une réponse à partir du contexte récupéré.</span></div></div>
+                <div class="info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM8 9h8M8 13h5"/></svg><div><strong>4. Réponse et sources</strong><span>La réponse et les documents utilisés sont affichés ici.</span></div></div>
+              </div>
+            </section>
+            <section class="card">
+              <h2 class="section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>Configuration active</h2>
+              <div class="info-list">
+                <div class="info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg><div><strong>Modèle</strong><span id="rag-model">Qwen3.5:4B (Ollama)</span></div></div>
+                <div class="info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 16 1.7 16 0V5M4 12c0 1.7 16 1.7 16 0"/></svg><div><strong>Collection</strong><span id="rag-collection">rag_projet</span></div></div>
+                <div class="info-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/></svg><div><strong>Documents indexés</strong><span id="rag-points">Vérification en cours…</span></div></div>
+              </div>
+            </section>
+            <section class="card">
+              <h2 class="section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>Évaluation et sécurité</h2>
+              <div class="metric-pair">
+                <div class="metric-box"><strong>12/12</strong><span>Tests d'injection conformes</span></div>
+                <div class="metric-box"><strong>3</strong><span>Seuils de la gate Ragas</span></div>
+              </div>
+              <p class="composer-hint">Faithfulness ≥ 0,60 · Answer relevancy ≥ 0,45 · Context recall ≥ 0,40.</p>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <div class="footer">ÉCHELON · Credit Scoring — MLOps Platform</div>
+    </main>
+  </div>
+
+  <script>
+    const VIEW_IDS = ["overview", "rag"];
+    const sidebar = document.getElementById("sidebar");
+    const menuToggle = document.getElementById("menuToggle");
+    const overlay = document.getElementById("sidebarOverlay");
+    const chatBody = document.getElementById("chatBody");
+    const questionInput = document.getElementById("questionInput");
+    const sendButton = document.getElementById("sendQuestion");
+
+    function showView(view, updateHash = true) {
+      if (!VIEW_IDS.includes(view)) view = "overview";
+      document.querySelectorAll(".view").forEach((node) => node.classList.toggle("active", node.id === `view-${view}`));
+      document.querySelectorAll(".nav-item[data-view]").forEach((node) => node.classList.toggle("active", node.dataset.view === view));
+      const titles = {overview:"Vue d'ensemble", rag:"Assistant RAG"};
+      document.title = `ÉCHELON — ${titles[view]}`;
+      if (updateHash && location.hash !== `#${view}`) history.replaceState(null, "", `#${view}`);
+      closeSidebar();
+      if (view === "rag") refreshHealth();
+    }
+
+    document.querySelectorAll(".nav-item[data-view]").forEach((node) => {
+      node.addEventListener("click", () => showView(node.dataset.view));
+    });
+    document.querySelector(".brand").addEventListener("click", (event) => {
+      event.preventDefault();
+      showView("overview");
+    });
+    window.addEventListener("hashchange", () => showView(location.hash.slice(1), false));
+
+    function closeSidebar() {
+      sidebar.classList.remove("open");
+      overlay.classList.remove("show");
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
+    menuToggle.addEventListener("click", () => {
+      const open = sidebar.classList.toggle("open");
+      overlay.classList.toggle("show", open);
+      menuToggle.setAttribute("aria-expanded", String(open));
+    });
+    overlay.addEventListener("click", closeSidebar);
+
+    function setPill(element, text, kind = "neutral") {
+      element.textContent = text;
+      element.className = `pill ${kind}`.trim();
+    }
+
+    async function refreshHealth() {
+      const homePill = document.getElementById("home-rag-pill");
+      const homeDetail = document.getElementById("home-rag-detail");
+      const chatStatus = document.getElementById("rag-chat-status");
+      try {
+        const response = await fetch("/health", {cache: "no-store"});
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        setPill(homePill, "Disponible", "");
+        homeDetail.textContent = `${data.model} · ${data.collection}`;
+        chatStatus.textContent = "Service RAG disponible";
+        document.getElementById("rag-model").textContent = `${data.model} (Ollama)`;
+        document.getElementById("rag-collection").textContent = data.collection;
+        document.getElementById("rag-points").textContent = `${Number(data.points).toLocaleString("fr-FR")} passages indexés`;
+      } catch (error) {
+        setPill(homePill, "Indisponible", "danger");
+        homeDetail.textContent = "Vérifiez Ollama, Qdrant et l'API";
+        chatStatus.textContent = "API RAG non joignable — vérifiez les services locaux.";
+        document.getElementById("rag-points").textContent = "Service non joignable";
+      }
+    }
+
+    function addMessage(role, text, options = {}) {
+      const wrapper = document.createElement("div");
+      wrapper.className = `message ${role}${options.blocked ? " blocked" : ""}`;
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      text.split(/`([^`]+)`/).forEach((part, i) => {
+        if (i % 2) { const code = document.createElement("code"); code.textContent = part; bubble.appendChild(code); }
+        else bubble.appendChild(document.createTextNode(part));
+      });
+      wrapper.appendChild(bubble);
+      if (role === "assistant") {
+        const meta = document.createElement("div");
+        meta.className = "message-meta";
+        meta.textContent = options.blocked ? "Requête bloquée par les garde-fous" : `Assistant ÉCHELON${Number.isFinite(options.latency) ? ` · ${options.latency.toFixed(2)} s` : ""}`;
+        wrapper.appendChild(meta);
+        if (Array.isArray(options.sources) && options.sources.length > 0) {
+          const sources = document.createElement("div");
+          sources.className = "sources";
+          options.sources.forEach((source) => {
+            const chip = document.createElement("span");
+            chip.className = "source-chip";
+            chip.textContent = source;
+            sources.appendChild(chip);
+          });
+          wrapper.appendChild(sources);
+        }
+      }
+      chatBody.appendChild(wrapper);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    async function sendQuestion() {
+      const question = questionInput.value.trim();
+      if (!question || sendButton.disabled) return;
+      addMessage("user", question);
+      questionInput.value = "";
+      sendButton.disabled = true;
+      sendButton.classList.add("loading");
+      const waiting = document.createElement("div");
+      waiting.className = "message assistant";
+      waiting.id = "waitingMessage";
+      const waitingBubble = document.createElement("div");
+      waitingBubble.className = "bubble";
+      waitingBubble.textContent = "Recherche dans les documents et génération de la réponse…";
+      waiting.appendChild(waitingBubble);
+      chatBody.appendChild(waiting);
+      chatBody.scrollTop = chatBody.scrollHeight;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 120000);
+      try {
+        const response = await fetch("/ask", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({question}),
+          signal: controller.signal
+        });
+        if (!response.ok) {
+          let detail = `Erreur HTTP ${response.status}`;
+          try { const body = await response.json(); detail = body.detail || detail; } catch (_) {}
+          throw new Error(detail);
+        }
+        const data = await response.json();
+        waiting.remove();
+        const displayAnswer = data.blocked
+          ? "Cette requête a été bloquée par les garde-fous de sécurité. Aucun contenu n'a été transmis comme réponse."
+          : data.answer;
+        addMessage("assistant", displayAnswer, {blocked: data.blocked, latency: data.latency_s, sources: data.sources || []});
+      } catch (error) {
+        waiting.remove();
+        const message = error.name === "AbortError"
+          ? "La génération a dépassé le délai d'attente. Vérifiez Ollama puis réessayez."
+          : `Impossible d'obtenir une réponse : ${error.message}. Vérifiez que l'API RAG, Ollama et Qdrant sont démarrés.`;
+        addMessage("assistant", message, {blocked: true});
+      } finally {
+        clearTimeout(timeout);
+        sendButton.disabled = false;
+        sendButton.classList.remove("loading");
+        questionInput.focus();
+      }
+    }
+
+    sendButton.addEventListener("click", sendQuestion);
+    questionInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendQuestion();
+      }
+    });
+    document.querySelectorAll(".suggestion").forEach((button) => {
+      button.addEventListener("click", () => {
+        questionInput.value = button.dataset.question;
+        sendQuestion();
+      });
+    });
+    document.getElementById("clearChat").addEventListener("click", () => {
+      chatBody.replaceChildren();
+      addMessage("assistant", "Conversation effacée. Posez une nouvelle question sur la documentation du projet.");
+    });
+
+    showView(location.hash.slice(1) || "overview", false);
+    refreshHealth();
+    setInterval(refreshHealth, 20000);
+  </script>
+</body>
+</html>
